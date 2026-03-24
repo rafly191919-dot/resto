@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CENDOL DAWET | KSD Chef Squad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        :root {
+            --marvel-red: #ed1d24;
+            --cyber-blue: #00f2ff;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        @keyframes bg-slide {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            background: linear-gradient(-45deg, #020617, #0f172a, #020617, #1e1b4b);
+            background-size: 400% 400%;
+            animation: bg-slide 15s ease infinite;
+            color: white;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .font-marvel { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+
+        .ksd-header-bar {
+            background: var(--marvel-red);
+            padding: 10px 20px;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.4em;
+            border-bottom: 4px solid rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-panel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-8px);
+            border-color: var(--marvel-red);
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.95)), 
+                        url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .contact-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .contact-input:focus {
+            outline: none;
+            border-color: var(--marvel-red);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 15px rgba(237, 29, 36, 0.2);
+        }
+
+        .weapon-scanner {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--marvel-red);
+            box-shadow: 0 0 15px var(--marvel-red);
+            top: 0;
+            animation: scan 3s linear infinite;
+            z-index: 10;
+        }
+
+        .stat-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: var(--marvel-red);
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+
+        .nav-link {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--marvel-red);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Number Input Styling */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header Statis -->
+    <div class="ksd-header-bar fixed top-0 w-full z-[60] font-marvel text-black">
+        ACCESSING ABIT STRATEGIC ARCHIVES • KSD CHEF SQUAD ASSEMBLED • MISSION: GASTRONOMIC SUPREMACY
+    </div>
+
+    <!-- Universal Modal -->
+    <div id="universal-modal" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
+        <div class="glass-panel max-w-6xl w-full rounded-[3rem] overflow-hidden relative flex flex-col md:flex-row border-b-8 border-red-600 shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-8 right-8 text-white hover:text-red-500 text-3xl z-20 bg-black/50 rounded-full w-14 h-14 flex items-center justify-center transition-transform hover:rotate-90">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modal-img-box" class="w-full md:w-1/2 h-80 md:h-[600px] bg-slate-900 relative">
+                <div class="weapon-scanner"></div>
+            </div>
+            <div class="w-full md:w-1/2 p-12 md:p-16 overflow-y-auto max-h-[600px]">
+                <div id="modal-tag" class="text-red-500 font-bold uppercase tracking-[0.4em] text-[10px] mb-4"></div>
+                <h2 id="modal-title" class="text-6xl font-marvel mb-4 italic leading-none"></h2>
+                <div id="modal-desc" class="text-slate-400 leading-relaxed mb-8 text-lg italic border-l-4 border-red-600 pl-6"></div>
+                <div id="modal-extra" class="space-y-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-50 bg-slate-950/95 border-b border-white/5 top-[36px] backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-4 group cursor-pointer">
+                <div class="bg-red-600 px-4 py-1.5 font-black text-3xl italic skew-x-[-15deg] group-hover:scale-110 transition-transform">ABIT</div>
+                <div class="h-10 w-[1px] bg-white/10 hidden md:block"></div>
+                <span class="font-marvel text-xl tracking-tighter text-slate-300 hidden md:block">TACTICAL_COMMAND</span>
+            </div>
+            <div class="flex gap-12 font-bold text-[11px] uppercase tracking-[0.3em]">
+                <a href="#home" class="nav-link">Intel</a>
+                <a href="#tim" class="nav-link">Personnel</a>
+                <a href="#menu" class="nav-link">Arsenal</a>
+                <a href="#contact" class="nav-link">Comms</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section min-h-screen flex flex-col items-center justify-center text-center px-6 relative">
+        <div class="z-10 mt-20">
+            <div class="inline-flex items-center gap-3 bg-red-600/10 border border-red-600/30 px-6 py-2 rounded-full mb-10 shadow-[0_0_30px_rgba(237,29,36,0.1)]">
+                <span class="w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+                <span class="text-[10px] font-black tracking-[0.4em] uppercase text-red-500">Operation: Gastronomic Dominance</span>
+            </div>
+            <h1 class="text-8xl md:text-[200px] font-marvel leading-[0.8] mb-8 italic tracking-tighter">
+                CENDOL <br><span class="text-red-600">DAWET</span>
+            </h1>
+            <p class="max-w-3xl mx-auto text-slate-400 text-lg md:text-xl uppercase tracking-[0.4em] font-light">
+                Teknologi Kuliner Mutakhir untuk <br>
+                <span class="text-white font-bold italic">Menghancurkan Rasa Lapar Anda Seketika.</span>
+            </p>
+            <div class="mt-16 flex flex-wrap justify-center gap-6">
+                <a href="#menu" class="px-10 py-5 bg-red-600 font-black text-xs uppercase tracking-[0.5em] italic skew-x-[-15deg] transition-all hover:scale-110 hover:shadow-[0_0_40px_rgba(237,29,36,0.4)]">
+                    Activate Arsenal
+                </a>
+                <a href="https://instagram.com/rafly_aout" target="_blank" class="px-10 py-5 border border-white/20 font-black text-xs uppercase tracking-[0.5em] italic skew-x-[-15deg] hover:bg-white hover:text-black transition-all">
+                    HQ Signal
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Personnel Section -->
+    <section id="tim" class="py-32 bg-slate-950/50">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex flex-col md:flex-row items-end justify-between mb-24 gap-6">
+                <div>
+                    <h3 class="text-red-600 font-marvel tracking-[0.8em] text-xs mb-4">Elite Operators</h3>
+                    <h2 class="text-6xl md:text-8xl font-marvel italic leading-none uppercase">THE SQUAD</h2>
+                </div>
+                <p class="max-w-md text-slate-500 text-sm italic">
+                    Unit spesialis terlatih untuk eksekusi kuliner tingkat tinggi.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10" id="personnel-grid"></div>
+        </div>
+    </section>
+
+    <!-- Arsenal Section -->
+    <section id="menu" class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(237,29,36,0.05)_0%,_transparent_70%)]"></div>
+        <div class="max-w-7xl mx-auto px-8 relative z-10">
+            <div class="text-center mb-24">
+                <h3 class="text-red-600 font-marvel tracking-[0.5em] text-xs mb-4">Tactical Weaponry</h3>
+                <h2 class="text-8xl font-marvel italic mb-6">THE ARSENAL</h2>
+                <p class="text-slate-500 uppercase tracking-widest text-[10px] font-bold">Deploying Lethal Flavors into the Battlefield</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8" id="menu-grid"></div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 bg-black/50">
+        <div class="max-w-7xl mx-auto px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                <div>
+                    <h3 class="text-red-600 font-marvel tracking-[0.5em] text-xs mb-4">Transmission Channel</h3>
+                    <h2 class="text-6xl font-marvel italic mb-8 uppercase">Deploy Order</h2>
+                    <p class="text-slate-400 mb-12 leading-relaxed">Hubungi pusat komando untuk pengiriman unit taktikal ke lokasi Anda. Enkripsi pesan terjamin.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-6 p-6 glass-panel rounded-2xl group">
+                            <div class="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fab fa-instagram"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-500 uppercase">Command IG</p>
+                                <p class="text-lg font-bold">@rafly_aout</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 p-6 glass-panel rounded-2xl group">
+                            <div class="w-14 h-14 rounded-full bg-slate-800 flex items-center justify-center text-xl group-hover:scale-110 transition-transform group-hover:bg-red-600">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-500 uppercase">Signal Line</p>
+                                <p class="text-lg font-bold">0851-7347-9651</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-10 rounded-[3rem] border-t-8 border-red-600 relative overflow-hidden">
+                    <div class="weapon-scanner opacity-20"></div>
+                    <form id="wa-form" class="space-y-6 relative z-10">
+                        <div>
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block mb-2">Operator Name</label>
+                            <input type="text" id="client-name" class="contact-input" placeholder="Nama Anda" required>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="col-span-2">
+                                <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block mb-2">Weapon Selection</label>
+                                <div class="relative">
+                                    <select id="client-order" class="contact-input pr-12" required>
+                                        <option value="" disabled selected>Pilih Unit Arsenal</option>
+                                    </select>
+                                    <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                                        <i class="fas fa-crosshairs"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-1">
+                                <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block mb-2">Quantity</label>
+                                <div class="relative flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden h-[50px]">
+                                    <button type="button" onclick="adjustQty(-1)" class="w-10 h-full hover:bg-white/10 transition-colors border-r border-white/10"><i class="fas fa-minus text-[10px]"></i></button>
+                                    <input type="number" id="client-qty" class="bg-transparent w-full text-center font-bold text-sm focus:outline-none" value="1" min="1">
+                                    <button type="button" onclick="adjustQty(1)" class="w-10 h-full hover:bg-white/10 transition-colors border-l border-white/10"><i class="fas fa-plus text-[10px]"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block mb-2">Tactical Notes</label>
+                            <textarea id="client-msg" rows="3" class="contact-input resize-none" placeholder="Catatan taktikal..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-5 bg-red-600 font-black text-sm uppercase tracking-[0.5em] italic rounded-xl hover:bg-red-700 transition-all hover:scale-[1.02] shadow-xl shadow-red-900/20 active:scale-95">
+                            INITIATE DEPLOYMENT
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 bg-slate-950 border-t border-white/5 text-center">
+        <div class="bg-red-600 inline-block px-8 py-3 font-black text-5xl italic mb-8 skew-x-[-15deg] hover:rotate-2 transition-transform cursor-default">ABIT</div>
+        <p class="text-slate-700 text-[10px] uppercase tracking-[1em] font-bold">Strategic Gastronomy Unit • 2026</p>
+    </footer>
+
+    <script>
+        const personnelData = [
+            { name: 'RAFLY', alias: 'The Iron Chef', icon: 'fa-microchip', color: '#facc15', desc: 'Arsitek sistem termodinamika pangan. Mampu memanipulasi panas molekular hingga presisi 0.01 derajat.', skill: 'Searing: 99' },
+            { name: 'USHINCHA', alias: 'Sugar Sorceress', icon: 'fa-wand-sparkles', color: '#ef4444', desc: 'Ahli alkimia karamelisasi. Mengendalikan viskositas gula aren dalam level sub-atomik.', skill: 'Alchemy: MAX' },
+            { name: 'VANNY', alias: 'Cosmic Liaison', icon: 'fa-bolt', color: '#3b82f6', desc: 'Pemegang kunci gerbang logistik antar dimensi. Memastikan pesanan tiba sebelum Anda merasa lapar.', skill: 'Speed: Hypersonic' },
+            { name: 'DANDI', alias: 'Vibranium Supply', icon: 'fa-shield-halved', color: '#a855f7', desc: 'Penjaga integritas material. Memastikan setiap bahan memiliki ketahanan rasa absolut.', skill: 'Integrity: 100%' },
+            { name: 'RAMLI', alias: 'First Sentinel', icon: 'fa-user-shield', color: '#06b6d4', desc: 'Garda depan diplomasi unit. Mengelola kepuasan target dengan protokol keramahan militer.', skill: 'Diplomacy: Legend' }
+        ];
+
+        const menuData = [
+            { 
+                name: 'Bebek Mjolnir', 
+                price: '48K', 
+                tag: 'Strike Class Weapon', 
+                img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=800', 
+                accent: '#ed1d24', 
+                desc: 'Unit serbu utama. Daging bebek yang telah dihantam tekanan gravitasi tinggi sehingga seratnya hancur dan menjadi sangat empuk. Dilengkapi dengan lapisan bumbu rempah penghancur lidah.', 
+                stats: { power: 95, range: 80, speed: 70 },
+                narrative: 'Hanya mereka yang layak yang bisa menghabiskan unit ini tanpa berkeringat.'
+            },
+            { 
+                name: 'Lele Vibranium', 
+                price: '32K', 
+                tag: 'Defense Class Asset', 
+                img: 'https://images.unsplash.com/photo-1598511757337-fe2cd8714b58?auto=format&fit=crop&q=80&w=800', 
+                accent: '#3b82f6', 
+                desc: 'Ikan lele pilihan dengan lapisan zirah tepung yang diperkuat secara kinetik. Tekstur renyah yang mampu menahan tekanan air liur paling kuat sekalipun.', 
+                stats: { power: 75, range: 85, speed: 90 },
+                narrative: 'Menyerap energi lapar dan mengubahnya menjadi kepuasan maksimal.'
+            },
+            { 
+                name: 'Bola Ubi Infinity', 
+                price: '20K', 
+                tag: 'Energy Core', 
+                img: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&q=80&w=800', 
+                accent: '#a855f7', 
+                desc: 'Inti energi berbentuk bola ubi kopong yang mengandung ekstrak madu kosmik. Memberikan boost energi instan bagi sistem metabolisme Anda.', 
+                stats: { power: 60, range: 100, speed: 40 },
+                narrative: 'Satu gigitan, enam dimensi rasa akan terbuka secara bersamaan.'
+            },
+            { 
+                name: 'Es Teh S.H.I.E.L.D', 
+                price: '8K', 
+                tag: 'Support Utility', 
+                img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&q=80&w=800', 
+                accent: '#06b6d4', 
+                desc: 'Cairan pendingin reaktor tubuh. Menggunakan teknologi filtrasi kristal es untuk menurunkan suhu internal setelah kontak dengan bumbu pedas.', 
+                stats: { power: 40, range: 90, speed: 100 },
+                narrative: 'Protokol pendinginan wajib setelah operasi penyerangan Bebek Mjolnir.'
+            }
+        ];
+
+        // Populate Select Menu
+        const selectMenu = document.getElementById('client-order');
+        menuData.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.name;
+            opt.textContent = `${item.name} - Unit [${item.tag}]`;
+            selectMenu.appendChild(opt);
+        });
+
+        // Grid Personnel
+        const pGrid = document.getElementById('personnel-grid');
+        personnelData.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'glass-panel p-10 rounded-[2.5rem] border-t-2 cursor-pointer group hover:bg-slate-900/50';
+            el.style.borderColor = p.color;
+            el.onclick = () => showHero(p);
+            el.innerHTML = `
+                <div class="h-48 mb-8 flex items-center justify-center bg-slate-900 rounded-3xl overflow-hidden relative">
+                    <div class="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity bg-gradient-to-t from-white to-transparent"></div>
+                    <i class="fas ${p.icon} text-[6rem] animate-float" style="color: ${p.color}"></i>
+                </div>
+                <h4 class="text-3xl font-marvel italic mb-2 tracking-tighter transition-all group-hover:translate-x-2">${p.name}</h4>
+                <p class="text-[10px] font-black uppercase tracking-[0.3em] mb-4" style="color: ${p.color}">${p.alias}</p>
+                <div class="h-[1px] w-0 group-hover:w-full bg-current transition-all duration-500 mb-4" style="color: ${p.color}"></div>
+                <p class="text-slate-500 text-sm italic line-clamp-2">${p.desc}</p>
+            `;
+            pGrid.appendChild(el);
+        });
+
+        // Menu Grid
+        const mGrid = document.getElementById('menu-grid');
+        menuData.forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'glass-panel group overflow-hidden rounded-[2.5rem] cursor-pointer border-b-4';
+            el.style.borderBottomColor = item.accent;
+            el.onclick = () => showMenu(item);
+            el.innerHTML = `
+                <div class="h-64 relative overflow-hidden">
+                    <img src="${item.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-125">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <span class="bg-red-600 px-3 py-1 text-[8px] font-black uppercase tracking-widest italic">${item.price}</span>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <h4 class="text-3xl font-marvel italic mb-1 group-hover:text-red-500 transition-colors">${item.name}</h4>
+                    <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-6">${item.tag}</p>
+                    
+                    <div class="space-y-3 mb-8">
+                        <div>
+                            <div class="flex justify-between text-[8px] font-black uppercase tracking-widest text-slate-400">
+                                <span>Destructive Power</span>
+                                <span>${item.stats.power}%</span>
+                            </div>
+                            <div class="stat-bar"><div class="stat-fill" style="width: ${item.stats.power}%; background: ${item.accent}"></div></div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full py-3 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest group-hover:bg-white group-hover:text-black transition-all italic">
+                        Access Intel
+                    </button>
+                </div>
+            `;
+            mGrid.appendChild(el);
+        });
+
+        const modal = document.getElementById('universal-modal');
+        const imgBox = document.getElementById('modal-img-box');
+        const mTitle = document.getElementById('modal-title');
+        const mTag = document.getElementById('modal-tag');
+        const mDesc = document.getElementById('modal-desc');
+        const mExtra = document.getElementById('modal-extra');
+
+        function showHero(p) {
+            imgBox.innerHTML = `
+                <div class="absolute inset-0 flex flex-col items-center justify-center p-10 overflow-hidden bg-slate-950">
+                    <div class="weapon-scanner" style="background: ${p.color}; box-shadow: 0 0 15px ${p.color}"></div>
+                    <div class="w-64 h-64 rounded-full bg-slate-900 flex items-center justify-center border-4 shadow-2xl animate-float" style="border-color: ${p.color}">
+                        <i class="fas ${p.icon} text-[8rem]" style="color: ${p.color}"></i>
+                    </div>
+                    <div class="mt-12 text-center">
+                        <p class="font-marvel text-2xl tracking-[0.5em] opacity-50">PERSONNEL_ID: ${Math.floor(Math.random()*99999)}</p>
+                    </div>
+                </div>
+            `;
+            mTitle.innerText = p.name;
+            mTag.innerText = `Class: ${p.alias}`;
+            mDesc.innerText = p.desc;
+            mExtra.innerHTML = `
+                <div class="p-8 rounded-[2rem] border-l-8 glass-panel" style="border-color: ${p.color}">
+                    <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Primary Specialization</p>
+                    <p class="text-3xl font-marvel italic text-white tracking-[0.2em]">${p.skill}</p>
+                </div>
+            `;
+            modal.style.borderBottomColor = p.color;
+            modal.classList.add('active');
+        }
+
+        function showMenu(item) {
+            imgBox.innerHTML = `
+                <img src="${item.img}" class="w-full h-full object-cover">
+                <div class="weapon-scanner"></div>
+                <div class="absolute top-8 left-8 bg-black/60 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                    <p class="text-[10px] font-black text-red-500 uppercase mb-1">Status</p>
+                    <p class="text-xs font-bold uppercase tracking-widest text-green-500"><i class="fas fa-check-circle mr-2"></i> Ready for Deployment</p>
+                </div>
+            `;
+            mTitle.innerText = item.name;
+            mTag.innerText = item.tag;
+            mDesc.innerText = item.desc;
+            mExtra.innerHTML = `
+                <div class="space-y-6">
+                    <p class="text-slate-400 italic text-sm font-medium">"${item.narrative}"</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 glass-panel rounded-2xl">
+                            <p class="text-[8px] font-black uppercase text-slate-500 mb-1">Destructive Power</p>
+                            <p class="text-2xl font-marvel italic text-red-500">${item.stats.power}X</p>
+                        </div>
+                        <div class="p-4 glass-panel rounded-2xl">
+                            <p class="text-[8px] font-black uppercase text-slate-500 mb-1">Speed Delivery</p>
+                            <p class="text-2xl font-marvel italic text-blue-500">${item.stats.speed}MS</p>
+                        </div>
+                    </div>
+                    <button onclick="selectItemAndScroll('${item.name}')" class="w-full py-5 bg-red-600 text-white font-black text-xs uppercase tracking-widest italic rounded-2xl hover:brightness-125 transition-all shadow-xl shadow-red-900/30">
+                        CONFIRM TARGET SELECTION
+                    </button>
+                </div>
+            `;
+            modal.style.borderBottomColor = item.accent;
+            modal.classList.add('active');
+        }
+
+        function selectItemAndScroll(itemName) {
+            selectMenu.value = itemName;
+            closeModal();
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            
+            // Animation flash effect for input
+            const inputOrder = document.getElementById('client-order');
+            inputOrder.style.borderColor = "#ed1d24";
+            inputOrder.style.background = "rgba(237,29,36,0.1)";
+            setTimeout(() => {
+                inputOrder.style.borderColor = "rgba(255,255,255,0.1)";
+                inputOrder.style.background = "rgba(255,255,255,0.05)";
+            }, 1000);
+        }
+
+        function adjustQty(val) {
+            const qtyInput = document.getElementById('client-qty');
+            let current = parseInt(qtyInput.value) || 1;
+            current += val;
+            if (current < 1) current = 1;
+            qtyInput.value = current;
+        }
+
+        function closeModal() { modal.classList.remove('active'); }
+        window.onclick = (e) => { if(e.target == modal) closeModal(); }
+
+        // Form Submit
+        const waForm = document.getElementById('wa-form');
+        waForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('client-name').value;
+            const order = document.getElementById('client-order').value;
+            const qty = document.getElementById('client-qty').value;
+            const message = document.getElementById('client-msg').value;
+            const phoneNumber = "6285173479651";
+
+            const text = `[DEPLOYMENT ORDER: ${Math.floor(Math.random()*1000)}]%0A` +
+                         `OPERATOR: ${name.toUpperCase()}%0A` +
+                         `TARGET UNIT: ${order.toUpperCase()}%0A` +
+                         `QUANTITY: ${qty} UNIT(S)%0A` +
+                         `TACTICAL NOTE: ${message || 'NONE'}%0A%0A` +
+                         `*INITIATE MISSION NOW!*`;
+
+            const waUrl = `https://wa.me/${phoneNumber}?text=${text}`;
+            window.open(waUrl, '_blank');
+        });
+    </script>
+</body>
+</html>
